@@ -18,6 +18,7 @@ import {
   getEmployees,
 } from './database';
 import { generateId, formatDateTime } from '@/utils/helpers';
+import { notificationService } from './notificationService';
 
 export const securityService = {
   async checkBlacklist(visitorName: string, idCard?: string, phone?: string): Promise<BlacklistMatch | null> {
@@ -100,6 +101,7 @@ export const securityService = {
     };
     alertWorkOrders.unshift(newOrder);
     saveAlertWorkOrders(alertWorkOrders);
+    notificationService.notifySecurityBlacklistAlert(newOrder);
     return newOrder;
   },
 

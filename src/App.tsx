@@ -5,6 +5,7 @@ import VisitorAppointment from "@/pages/VisitorAppointment";
 import AppointmentSuccess from "@/pages/AppointmentSuccess";
 import CheckinTerminal from "@/pages/CheckinTerminal";
 import EmployeeSchedule from "@/pages/EmployeeSchedule";
+import EmployeeNotifications from "@/pages/EmployeeNotifications";
 import AdminLayout from "@/components/layout/AdminLayout";
 import Dashboard from "@/pages/admin/Dashboard";
 import AppointmentList from "@/pages/admin/AppointmentList";
@@ -16,10 +17,15 @@ import MonthlyReport from "@/pages/admin/MonthlyReport";
 import HistoryRecords from "@/pages/admin/HistoryRecords";
 import EmployeeManagement from "@/pages/admin/EmployeeManagement";
 import { seedDatabase } from "@/services/database";
+import { schedulerService } from "@/services/schedulerService";
 
 export default function App() {
   useEffect(() => {
     seedDatabase();
+    schedulerService.ensureDailyReportsGenerated();
+    schedulerService.ensureMonthlyReportGenerated();
+    const stopScheduler = schedulerService.startScheduledTasks();
+    return () => stopScheduler();
   }, []);
 
   return (
@@ -30,6 +36,7 @@ export default function App() {
         <Route path="/appointment/success/:id" element={<AppointmentSuccess />} />
         <Route path="/checkin" element={<CheckinTerminal />} />
         <Route path="/employee/schedule" element={<EmployeeSchedule />} />
+        <Route path="/employee/notifications" element={<EmployeeNotifications />} />
 
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Dashboard />} />

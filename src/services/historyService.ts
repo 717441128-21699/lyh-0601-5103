@@ -96,38 +96,44 @@ function exportExcel(records: VisitorRecord[]): Blob {
 
 export const historyService = {
   async searchRecords(query: HistoryQuery): Promise<PagedResult<VisitorRecord>> {
-    const { visitorName, departmentId, dateRange, status, page = 1, pageSize = 20 } = query;
-    let appointments = getAppointments() as VisitorRecord[];
+    const { visitorName, departmentId, employeeId, dateRange, status, page = 1, pageSize = 20 } = query;
+    let filtered = getAppointments() as VisitorRecord[];
 
     if (visitorName) {
-      appointments = appointments.filter((a) => a.visitorName.includes(visitorName));
+      filtered = filtered.filter((a) => a.visitorName.includes(visitorName));
     }
     if (departmentId) {
-      appointments = appointments.filter((a) => a.departmentId === departmentId);
+      filtered = filtered.filter((a) => a.departmentId === departmentId);
+    }
+    if (employeeId) {
+      filtered = filtered.filter((a) => a.employeeId === employeeId);
     }
     if (status) {
-      appointments = appointments.filter((a) => a.status === status);
+      filtered = filtered.filter((a) => a.status === status);
     }
     if (dateRange) {
       const start = dayjs(dateRange.startDate);
       const end = dayjs(dateRange.endDate);
-      appointments = appointments.filter((a) => {
+      filtered = filtered.filter((a) => {
         const d = dayjs(a.appointmentDate);
         return (d.isSame(start) || d.isAfter(start)) && (d.isSame(end) || d.isBefore(end));
       });
     }
 
-    appointments.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    filtered.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
-    const total = appointments.length;
+    const total = filtered.length;
     const start = (page - 1) * pageSize;
-    const items = appointments.slice(start, start + pageSize);
+    const items = filtered.slice(start, start + pageSize);
 
     return { items, total, page, pageSize };
   },
 
-  async batchExport(ids: string[], format: 'pdf' | 'excel' = 'excel'): Promise<Blob> {
-    const appointments = getAppointments() as VisitorRecord[];
+  async batchExport(ids: string[], format: 'pdf' | 'excel' = 'excel', query?: HistoryQuery): Promise<Blob> {
+    let appointments = getAppointments() as VisitorRecord[];
+    if (query?.employeeId) {
+      appointments = appointments.filter((a) => a.employeeId === query.employeeId);
+    }
     const records = appointments.filter((a) => ids.includes(a.id));
 
     if (format === 'pdf') {

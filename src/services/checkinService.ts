@@ -15,6 +15,7 @@ import {
 } from './database';
 import { formatDate, generateId, formatDateTime } from '@/utils/helpers';
 import { appointmentService } from './appointmentService';
+import { notificationService } from './notificationService';
 
 export const checkinService = {
   async checkinByQRCode(qrCode: string): Promise<CheckinResult> {
@@ -63,6 +64,7 @@ export const checkinService = {
       };
       alertWorkOrders.unshift(newWorkOrder);
       saveAlertWorkOrders(alertWorkOrders);
+      notificationService.notifySecurityBlacklistAlert(newWorkOrder);
 
       return {
         success: false,
@@ -79,6 +81,7 @@ export const checkinService = {
     });
 
     const updated = await appointmentService.getAppointmentById(appointment.id);
+    notificationService.notifyEmployeeCheckin(updated || appointment);
     return {
       success: true,
       message: '签到成功',
@@ -132,6 +135,7 @@ export const checkinService = {
       };
       alertWorkOrders.unshift(newWorkOrder);
       saveAlertWorkOrders(alertWorkOrders);
+      notificationService.notifySecurityBlacklistAlert(newWorkOrder);
 
       return {
         success: false,
@@ -148,6 +152,7 @@ export const checkinService = {
     });
 
     const updated = await appointmentService.getAppointmentById(appointmentId);
+    notificationService.notifyEmployeeCheckin(updated || appointment);
     return {
       success: true,
       message: '签到成功',

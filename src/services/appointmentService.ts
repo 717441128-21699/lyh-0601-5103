@@ -16,6 +16,7 @@ import {
   saveSchedules,
 } from './database';
 import { generateId, generateQRCode, getTimeSlots, formatDate } from '@/utils/helpers';
+import { notificationService } from './notificationService';
 
 export const appointmentService = {
   async createAppointment(data: CreateAppointmentDTO): Promise<Appointment> {
@@ -43,6 +44,7 @@ export const appointmentService = {
     };
     appointments.unshift(newAppt);
     saveAppointments(appointments);
+    notificationService.notifyEmployeeNewAppointment(newAppt);
     return newAppt;
   },
 

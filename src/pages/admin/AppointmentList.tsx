@@ -11,9 +11,9 @@ import { Pagination } from '@/components/ui/Pagination';
 import { Modal, ConfirmDialog } from '@/components/ui/Modal';
 import { useAppointmentStore } from '@/stores/appointmentStore';
 import { useCheckinStore } from '@/stores/checkinStore';
-import type { Appointment, AppointmentStatus } from '@/types';
+import type { Appointment, AppointmentStatus, Department, Employee } from '@/types';
 import { getAppointmentStatusLabel, getAppointmentStatusBadgeClass, formatDate } from '@/utils/helpers';
-import { departmentsData } from '@/data/mockData';
+import { getDepartments, getEmployees } from '@/services/database';
 import dayjs from 'dayjs';
 
 const statusOptions: { value: AppointmentStatus | ''; label: string }[] = [
@@ -46,6 +46,9 @@ export default function AppointmentList() {
   const [visitorName, setVisitorName] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize] = useState(10);
+  const [departments, setDepartments] = useState<Department[]>([]);
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [filteredEmployees, setFilteredEmployees] = useState<Employee[]>([]);
 
   const [detailOpen, setDetailOpen] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
@@ -53,6 +56,20 @@ export default function AppointmentList() {
   const [checkinConfirmOpen, setCheckinConfirmOpen] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  useEffect(() => {
+    setDepartments(getDepartments());
+    setEmployees(getEmployees());
+  }, []);
+
+  useEffect(() => {
+    if (departmentId) {
+      setFilteredEmployees(employees.filter((e) => e.departmentId === departmentId));
+    } else {
+      setFilteredEmployees([]);
+    }
+    setEmployeeId('');
+  }, [departmentId, employees]);
 
   useEffect(() => {
     fetchAppointments({
@@ -170,18 +187,22 @@ export default function AppointmentList() {
                 <Label>部门</Label>
                 <Select value={departmentId} onChange={(e) => { setDepartmentId(e.target.value); setPage(1); }}>
                   <Option value="">全部部门</Option>
-                  {departmentsData.map((d) => (
+                  {departments.map((d) => (
                     <Option key={d.id} value={d.id}>{d.name}</Option>
                   ))}
                 </Select>
               </div>
               <div>
                 <Label>受访者</Label>
-                <Input
-                  placeholder="输入受访者姓名"
+                <Select
                   value={employeeId}
                   onChange={(e) => { setEmployeeId(e.target.value); setPage(1); }}
-                />
+                >
+                  <Option value="">{departmentId ? '全部员工' : '请先选择部门'}</Option>
+                  {(departmentId ? filteredEmployees : employees).map((e) => (
+                    <Option key={e.id} value={e.id}>{e.name} - {e.position}</Option>
+                  ))}
+                </Select>
               </div>
               <div>
                 <Label>访客姓名</Label>

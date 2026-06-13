@@ -13,6 +13,7 @@ interface CheckinState {
   checkinByQR: (qr: string) => Promise<CheckinResult>;
   manualCheckin: (id: string) => Promise<CheckinResult>;
   clearResult: () => void;
+  setLastCheckinResult: (result: CheckinResult | null) => void;
 }
 
 export const useCheckinStore = create<CheckinState>((set) => ({
@@ -79,5 +80,9 @@ export const useCheckinStore = create<CheckinState>((set) => ({
 
   clearResult: () => {
     set({ lastCheckinResult: null });
+  },
+
+  setLastCheckinResult: (result: CheckinResult | null) => {
+    set({ lastCheckinResult: result });
   },
 }));

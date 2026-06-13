@@ -69,6 +69,7 @@ export default function HistoryRecords() {
       };
       if (visitorName.trim()) query.visitorName = visitorName.trim();
       if (departmentId) query.departmentId = departmentId;
+      if (employeeId) query.employeeId = employeeId;
       if (status) query.status = status;
       if (startDate && endDate) {
         query.dateRange = { startDate, endDate };
@@ -121,6 +122,7 @@ export default function HistoryRecords() {
     const query: HistoryQuery = {};
     if (visitorName.trim()) query.visitorName = visitorName.trim();
     if (departmentId) query.departmentId = departmentId;
+    if (employeeId) query.employeeId = employeeId;
     if (status) query.status = status;
     if (startDate && endDate) {
       query.dateRange = { startDate, endDate };
@@ -203,7 +205,10 @@ export default function HistoryRecords() {
             <select
               className="input"
               value={employeeId}
-              onChange={(e) => setEmployeeId(e.target.value)}
+              onChange={(e) => {
+                setEmployeeId(e.target.value);
+                setTimeout(() => fetchRecords(1), 0);
+              }}
               disabled={!departmentId}
             >
               <option value="">{departmentId ? '全部员工' : '请先选择部门'}</option>

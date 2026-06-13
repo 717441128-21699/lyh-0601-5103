@@ -239,6 +239,7 @@ export interface AlertFilter {
 export interface HistoryQuery {
   visitorName?: string;
   departmentId?: string;
+  employeeId?: string;
   dateRange?: DateRange;
   status?: AppointmentStatus;
   page?: number;
